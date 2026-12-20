@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} | SmartSpend{% endblock %}
+{% block content %}
+<section class="auth-card"><p class="eyebrow">OOPS</p><h1>Error {{ code }}</h1><p class="muted">{{ message }}</p><a class="button" href="{{ url_for('dashboard') }}">Back to dashboard</a></section>
+{% endblock %}

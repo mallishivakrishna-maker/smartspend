@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Create account | SmartSpend{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">GET STARTED</p>
+  <h1>Create your account</h1>
+  <p class="muted">Your personal money dashboard starts here.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label>Full name<input name="name" placeholder="Your name" maxlength="80" required></label>
+    <label>Email address<input type="email" name="email" placeholder="you@example.com" required></label>
+    <label>Password<input type="password" name="password" minlength="8" placeholder="At least 8 characters" required></label>
+    <button class="button full" type="submit">Create account</button>
+  </form>
+  <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+{% endblock %}

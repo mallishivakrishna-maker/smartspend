@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if transaction else 'Add' }} transaction | SmartSpend{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">MONEY ACTIVITY</p>
+  <h1>{{ 'Edit transaction' if transaction else 'Add a transaction' }}</h1>
+  <p class="muted">Enter the details below. Amounts must be greater than zero.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label>Title<input name="title" maxlength="100" placeholder="e.g. Grocery shopping" value="{{ transaction.title if transaction else '' }}" required></label>
+    <div class="two-col">
+      <label>Amount (₹)<input type="number" name="amount" min="0.01" step="0.01" placeholder="500" value="{{ transaction.amount if transaction else '' }}" required></label>
+      <label>Type<select name="kind" required><option value="expense" {% if not transaction or transaction.kind == 'expense' %}selected{% endif %}>Expense</option><option value="income" {% if transaction and transaction.kind == 'income' %}selected{% endif %}>Income</option></select></label>
+    </div>
+    <div class="two-col">
+      <label>Category<select name="category" required>
+        {% for category in ['Food','Transport','Shopping','Bills','Education','Health','Entertainment','Salary','Freelance','Other'] %}
+        <option value="{{ category }}" {% if transaction and transaction.category == category %}selected{% endif %}>{{ category }}</option>
+        {% endfor %}
+      </select></label>
+      <label>Date<input type="date" name="transaction_date" value="{{ transaction.transaction_date if transaction else today }}" required></label>
+    </div>
+    <label>Notes (optional)<textarea name="notes" rows="3" placeholder="Add a short note">{{ transaction.notes if transaction else '' }}</textarea></label>
+    <div class="form-actions"><button class="button" type="submit">{{ 'Save changes' if transaction else 'Add transaction' }}</button><a class="button secondary" href="{{ url_for('transactions') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

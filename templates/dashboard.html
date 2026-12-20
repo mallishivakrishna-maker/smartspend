@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | SmartSpend{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">{{ month }} OVERVIEW</p><h1>Hello, {{ session.get('user_name', 'there') }} 👋</h1><p class="muted">Here is your money snapshot for this month.</p></div>
+  <a class="button" href="{{ url_for('add_transaction') }}">+ Add transaction</a>
+</div>
+<section class="stats-grid">
+  <article class="stat-card"><span class="stat-label">Income this month</span><strong class="positive">₹{{ "%.2f"|format(income) }}</strong><small>Money received</small></article>
+  <article class="stat-card"><span class="stat-label">Expenses this month</span><strong class="negative">₹{{ "%.2f"|format(expenses) }}</strong><small>Money spent</small></article>
+  <article class="stat-card"><span class="stat-label">Net balance</span><strong>₹{{ "%.2f"|format(balance) }}</strong><small>Income minus expenses</small></article>
+  <article class="stat-card"><span class="stat-label">Budget remaining</span><strong>₹{{ "%.2f"|format(remaining) }}</strong><small>{% if budget_amount %}of ₹{{ "%.2f"|format(budget_amount) }}{% else %}No budget set{% endif %}</small></article>
+</section>
+<section class="content-grid">
+  <article class="panel">
+    <div class="panel-heading"><div><h2>Spending by category</h2><p class="muted">Expenses recorded this month</p></div></div>
+    {% if labels %}<div class="chart-wrap"><canvas id="expenseChart"></canvas></div>{% else %}<div class="empty-state">No expenses this month yet. Add a transaction to see your chart.</div>{% endif %}
+  </article>
+  <article class="panel">
+    <h2>Monthly budget</h2><p class="muted">Set a spending limit for this month.</p>
+    <form method="post" action="{{ url_for('set_budget') }}" class="stack compact">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label>Month<input type="month" name="month" value="{{ month }}" required></label>
+      <label>Budget amount (₹)<input type="number" name="amount" min="1" step="0.01" placeholder="e.g. 10000" value="{{ budget_amount if budget_amount else '' }}" required></label>
+      <button class="button" type="submit">Save budget</button>
+    </form>
+    <div class="insight"><span>SMART INSIGHT</span><p>{{ insight }}</p></div>
+  </article>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Recent transactions</h2><p class="muted">Your latest activity</p></div><a href="{{ url_for('transactions') }}">View all →</a></div>
+  {% if recent %}
+  <div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Type</th><th>Amount</th></tr></thead><tbody>
+  {% for item in recent %}<tr><td>{{ item.title }}</td><td>{{ item.category }}</td><td>{{ item.transaction_date }}</td><td><span class="pill {{ item.kind }}">{{ item.kind|title }}</span></td><td class="{{ 'positive' if item.kind == 'income' else 'negative' }}">{{ '+' if item.kind == 'income' else '-' }}₹{{ "%.2f"|format(item.amount) }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state">No transactions yet. Add your first income or expense.</div>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const chartLabels = {{ labels|tojson }};
+const chartValues = {{ values|tojson }};
+if (chartLabels.length) {
+  new Chart(document.getElementById('expenseChart'), {
+    type: 'doughnut',
+    data: { labels: chartLabels, datasets: [{ data: chartValues, borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', padding: 18 } } } }
+  });
+}
+</script>
+{% endblock %}
